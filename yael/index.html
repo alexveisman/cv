@@ -7,7 +7,7 @@
 :root{
   --paper:#F2F4F6; --sheet:#FFFFFF; --ink:#1D232B; --muted:#5E6875; --line:#D9DEE4;
   --accent:#1F5E8C; --accent-soft:#E3EDF6; --drop:#D46A8C; --drop-soft:#FBEAF0;
-  --ok:#2F7D4F; --ok-soft:#E3F3E8; --bad:#B42318; --bad-soft:#FBE7E5; --warn:#9A6200;
+  --ok:#2F7D4F; --ok-soft:#E3F3E8; --bad:#B42318; --bad-soft:#FBE7E5; --warn:#9A6200; --mark:#FFF1B8;
   --f-he:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
   --f-ui:"Rubik",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   --f-num:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -16,11 +16,11 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#13161A; --sheet:#1B1F25; --ink:#E5E8EC; --muted:#9AA4AF; --line:#2E343C;
   --accent:#7CB2E0; --accent-soft:#1E2E3D; --drop:#E48FAA; --drop-soft:#3A2230;
-  --ok:#62C48D; --ok-soft:#18301F; --bad:#F2837A; --bad-soft:#3A1D1A; --warn:#E0B45A; color-scheme:dark}}
+  --ok:#62C48D; --ok-soft:#18301F; --bad:#F2837A; --bad-soft:#3A1D1A; --warn:#E0B45A; --mark:#4A4020; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#13161A; --sheet:#1B1F25; --ink:#E5E8EC; --muted:#9AA4AF; --line:#2E343C;
   --accent:#7CB2E0; --accent-soft:#1E2E3D; --drop:#E48FAA; --drop-soft:#3A2230;
-  --ok:#62C48D; --ok-soft:#18301F; --bad:#F2837A; --bad-soft:#3A1D1A; --warn:#E0B45A; color-scheme:dark}
+  --ok:#62C48D; --ok-soft:#18301F; --bad:#F2837A; --bad-soft:#3A1D1A; --warn:#E0B45A; --mark:#4A4020; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-ui);padding-inline:16px;padding-block:0 48px}
 .wrap{max-width:960px;margin:0 auto}
@@ -153,6 +153,59 @@ select,input[type="text"]{padding:8px 10px;border:1px solid var(--line);border-r
 a{color:var(--accent);text-underline-offset:3px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
 @media (prefers-reduced-motion:no-preference){.q,.panel{animation:rise .18s ease-out}@keyframes rise{from{transform:translateY(4px);opacity:.6}to{transform:none;opacity:1}}}
+/* ---- словарь (вкладка «Словарь»): карточки слов, корни в розовой рамке ---- */
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:4px;border-radius:999px;background:var(--drop);color:var(--sheet);font:600 11px/18px var(--f-num);text-align:center}
+.badge[hidden]{display:none}
+.btn.small{padding:5px 10px;font-size:13px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.subtabs button{font:500 13px var(--f-ui);border:1px solid var(--line);background:var(--sheet);color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer}
+.subtabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+textarea.src{width:100%;min-height:180px;resize:vertical;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);font:400 19px/1.8 var(--f-he);direction:rtl}
+input[type="search"]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sheet)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.orig{font:400 20px/2 var(--f-he);direction:rtl;text-align:right}
+.orig mark{background:var(--mark);color:inherit;border-bottom:2px solid var(--drop);padding:0 1px;cursor:pointer;border-radius:2px}
+.sent{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sent:last-child{border-bottom:0}
+.sent .he{font-size:18px;line-height:1.7}
+.sent .ru{font-size:14.5px;color:var(--muted)}
+.wcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.wcard{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.wcard.picked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wcard.wflash{animation:wflash 1.2s ease-out}
+@keyframes wflash{from{background:var(--mark)}to{background:var(--sheet)}}
+.wtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.word{font:700 26px/1.2 var(--f-he);direction:rtl}
+.root{font:600 13px var(--f-he);color:var(--drop);border:1.5px solid var(--drop);border-radius:6px;padding:1px 7px;direction:rtl;white-space:nowrap}
+.ru{font-weight:500}
+.phrase{padding:8px 10px;border-radius:8px;background:var(--paper)}
+.phrase .he{font-size:18px;line-height:1.6}
+.fam{display:flex;flex-wrap:wrap;gap:6px;direction:rtl}
+.fam span{font-size:13px;padding:2px 8px;border:1px solid var(--line);border-radius:999px}
+.fam b{font:500 15px var(--f-he)}
+.tip{font-size:13px;color:var(--muted)}
+.pick{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.pick input{width:18px;height:18px;accent-color:var(--accent)}
+.stars{color:var(--drop);font-size:12px;letter-spacing:1px}
+.flashcard{min-height:280px;display:grid;place-items:center;text-align:center;padding:26px 18px;cursor:pointer}
+.flashcard .wq{font:500 28px/1.6 var(--f-he);direction:rtl}
+.flashcard .wq b{background:var(--mark);border-bottom:2px solid var(--drop);font-weight:700}
+.flashcard .qru{font-size:22px;font-weight:500}
+.ans{display:grid;gap:10px;margin-top:16px;text-align:center}
+.ans .big{font:700 30px var(--f-he);direction:rtl}
+.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.grades .btn{justify-content:center;flex-direction:column;gap:2px}
+.grades .btn small{font-weight:400;color:var(--muted);font-size:11px}
+.btn.g0{border-color:var(--bad)} .btn.g2{border-color:var(--ok)}
+.wpips{display:inline-flex;gap:2px}
+.wpips i{width:7px;height:7px;border-radius:50%;border:1px solid var(--drop)}
+.wpips i.on{background:var(--drop)}
+.thumb{max-height:120px;border-radius:8px;border:1px solid var(--line)}
+/* официальные тесты */
+.offgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.essay-sample{font:400 17px/1.8 var(--f-he);direction:rtl;text-align:right;padding:10px 12px;border-radius:8px;background:var(--paper);margin:6px 0 12px}
+@media (prefers-reduced-motion:reduce){.wcard.wflash{animation:none}}
 </style>
 
 <div class="wrap">
@@ -167,6 +220,7 @@ a{color:var(--accent);text-underline-offset:3px}
     <button role="tab" data-tab="sim">Экзамен</button>
     <button role="tab" data-tab="essay">Сочинение</button>
     <button role="tab" data-tab="cards">Связки</button>
+    <button role="tab" data-tab="words">Словарь<span class="badge" id="due-badge" hidden></span></button>
     <button role="tab" data-tab="stats">Прогресс</button>
   </nav>
   <main id="view"></main>
@@ -435,6 +489,7 @@ function allSC(){return SC.concat(S.gen.sc||[]);}
 function allRS(){return RS.concat(S.gen.rs||[]);}
 function allRC(){return RC.concat(S.gen.rc||[]);}
 function findQ(id){
+  const o=offFind(id); if(o!==undefined) return o;
   for(const q of allSC()) if(q.id===id) return {type:"sc",q};
   for(const q of allRS()) if(q.id===id) return {type:"rs",q};
   for(const p of allRC()) for(let i=0;i<p.qs.length;i++) if(p.id+"-"+i===id) return {type:"rc",q:p.qs[i],p,i};
@@ -485,8 +540,8 @@ function sampleErr(e){
 function questionHTML(item,num,opts){
   const {type,q}=item;
   const chosen=opts.chosen||0, reveal=!!opts.reveal;
-  const stem=type==="sc"?stemHTML(q.s):esc(q.s);
-  const tag=type==="rc"?"":`<span class="chip">${esc(q.t||"")}</span>`;
+  const stem=stemHTML(q.s);
+  const tag=type==="rc"||!q.t?"":`<span class="chip">${esc(q.t)}</span>`;
   let h=`<div class="q" data-qid="${esc(opts.qid)}"><div class="qhead"><span class="eyebrow">${TYPE_NAMES[type]} · <span class="he" style="font-size:13px">${TYPE_HE[type]}</span></span><span class="row">${tag}${opts.extraChip||""}</span></div>
   <div class="stem"><span class="qn">.${num}</span>${stem}</div><div class="opts" role="radiogroup">`;
   q.o.forEach((o,i)=>{
@@ -566,7 +621,7 @@ function renderHome(){
     <div class="panel"><h3>Связки</h3><p class="small muted">48 слов вроде <span class="he">אלא, אמנם, שכן, לולא</span>. Почти в каждом вопросе одно из них решает ответ.</p><button class="btn primary" data-go="cards">Учить</button></div>
   </div>
   <h2>Слова из текстов</h2>
-  <div class="panel"><p>Отдельная страница <a href="https://claude.ai/artifact/Tn4fwE2FrsRZjx2cAtN14K" target="_blank" rel="noopener"><b>«Словарь из текстов»</b></a>: вставьте текст или фото на иврите, Claude разберёт его по предложениям и сделает карточки слов фразами, с корнями. Повторение идёт с интервалами.</p><a class="btn primary" href="https://claude.ai/artifact/Tn4fwE2FrsRZjx2cAtN14K" target="_blank" rel="noopener">Открыть словарь</a></div>
+  <div class="panel"><p>Вкладка <b>«Словарь»</b>: вставьте текст или фото на иврите, Claude разберёт его по предложениям и сделает карточки слов фразами, с корнями. Повторение идёт с интервалами.</p><button class="btn primary" data-go="words">Открыть словарь</button></div>
   <h2>Где читать на иврите</h2>
   <div class="grid2">
     <div class="panel"><div class="eyebrow">Сейчас · бет–гимель</div><h3><a href="https://hadshon.education.gov.il" target="_blank" rel="noopener">החדשון בעברית קלה</a></h3><p class="small muted">Новости на простом иврите для изучающих язык, от Министерства образования. Продолжение газеты «שער למתחיל».</p></div>
@@ -690,6 +745,46 @@ async function generate(){
 }
 
 /* ============================================================
+   ОФИЦИАЛЬНЫЕ ТЕСТЫ NITE
+   Лежат в файле official.json рядом со страницей (опубликован вместе
+   с артефактом, в репозиторий не кладётся: это материалы NITE).
+   Если файла нет, блок просто не показывается.
+   ============================================================ */
+let OFF=null;               // null — ещё грузится, false — нет файла
+const LVL={"גבוהה":"Высокий уровень","בינונית":"Средний уровень","נמוכה":"Низкий уровень"};
+async function loadOfficial(){
+  try{const r=await fetch("official.json");if(!r.ok)throw 0;const d=await r.json();if(!d||!Array.isArray(d.tests))throw 0;OFF=d;}
+  catch(e){OFF=false;}
+  if(TAB==="sim"&&!X) renderSim();
+}
+function offTest(id){return OFF?OFF.tests.find(t=>t.id===id):null;}
+function offItems(T,si){
+  return T.sections[si].map(q=>{
+    const it={type:q.type,q:{s:q.s,o:q.o,a:q.a,e:"Ответ по официальному ключу NITE."},qid:T.id+"-"+si+"-"+q.n,off:T.id};
+    if(q.type==="rc"){const p=T.passages[si][q.p];it.p={id:T.id+"-"+si+"-p"+q.p,title:p.title,lines:p.lines,paras:p.paras};it.i=q.n;}
+    CUR[it.qid]=it; return it;
+  });
+}
+function offFind(id){
+  const m=/^(n\d{4})-([01])-(\d+)$/.exec(id); if(!m) return undefined;
+  const T=offTest(m[1]); if(!T) return null;
+  const it=offItems(T,+m[2]).find(x=>x.qid===id);
+  return it?{type:it.type,q:it.q,p:it.p,i:it.i}:null;
+}
+function startOfficial(id,withEssay){
+  const T=offTest(id); if(!T) return;
+  X={stage:0,withEssay,sections:[offItems(T,0),offItems(T,1)],answers:[{},{}],idx:0,end:Date.now()+20*60*1000,essay:"",topic:T.topic,started:Date.now(),off:T.id,table:T.raw2uni};
+  tick(); renderSim();
+}
+function samplesHTML(T){
+  if(!T||!T.samples||!T.samples.length) return "";
+  return `<details class="panel" style="margin-top:12px"><summary><b>Примеры сочинений на эту тему из буклета NITE</b></summary>
+  <p class="small muted" style="margin-top:10px">Это настоящие работы сдававших, с их ошибками. Сравните свой текст с каждым уровнем: чем высокий отличается от среднего (связки, точная лексика, структура).</p>
+  ${T.samples.map(x=>`<div class="eyebrow">${LVL[x.lvl]||x.lvl}</div><div class="essay-sample">${esc(x.text)}</div>`).join("")}</details>`;
+}
+function allTopics(){return TOPICS.concat(OFF?OFF.tests.map(t=>t.topic):[]);}
+
+/* ============================================================
    ЭКЗАМЕН (симуляция)
    ============================================================ */
 let X=null, timerI=null;
@@ -730,10 +825,10 @@ function finishSim(){
     const ok=X.answers[si][it.qid]===it.q.a; res.byType[it.type][1]++; if(ok){res.raw++;res.byType[it.type][0]++;} else res.wrong.push(it.qid);
     record(it.qid,ok);
   }));
-  res.mcUni=RAW2UNI[Math.min(44,res.raw)];
+  res.mcUni=(X.table||RAW2UNI)[Math.min(44,res.raw)];
   X.result=res; X.stage=3;
   logAct("sim");
-  S.sims.push({ts:res.ts,raw:res.raw,mcUni:res.mcUni,byType:res.byType,essayText:X.essay?X.essay.slice(0,4000):"",topic:X.topic});
+  S.sims.push({ts:res.ts,off:X.off||null,raw:res.raw,mcUni:res.mcUni,byType:res.byType,essayText:X.essay?X.essay.slice(0,4000):"",topic:X.topic});
   persist(); renderSim();
 }
 function renderSim(){
@@ -741,7 +836,13 @@ function renderSim(){
     view().innerHTML=`<h2>Пробный экзамен</h2>
     <div class="panel"><p>Как на настоящем тесте: <b>2 раздела по 22 вопроса</b>, по 20 минут на каждый. Внутри раздела можно прыгать между вопросами по листу ответов. Когда время кончится, раздел закроется сам.</p>
     <p class="small muted">Структура раздела: 9 дополнений, 8 перефразирований, 1 текст с 5 вопросами. Экспериментальный третий раздел здесь не моделируется: на экзамене он выглядит так же, но в балл не идёт.</p>
-    <div class="row"><button class="btn primary" data-sim="full">Начать: 2 раздела + сочинение (55 мин)</button><button class="btn" data-sim="mc">Только вопросы (40 мин)</button></div></div>
+    <div class="row"><button class="btn primary" data-sim="full">Начать: 2 раздела + сочинение (55 мин)</button><button class="btn" data-sim="mc">Только вопросы (40 мин)</button></div>
+    <p class="small muted" style="margin:10px 0 0">Вопросы берутся из банка тренажёра, каждый раз новый набор.</p></div>
+    ${OFF?`<h2>Официальные тесты NITE</h2>
+    <p class="small muted">Настоящие варианты из бесплатных буклетов NITE для самопроверки. Ключ ответов и таблица перевода баллов — именно этого теста, поэтому балл здесь ближе всего к реальному. Проходите каждый тест один раз «вслепую», как экзамен: второй раз вы уже помните ответы, и балл будет завышен.</p>
+    <div class="offgrid">${OFF.tests.map(T=>{const done=S.sims.filter(x=>x.off===T.id),best=done.length?Math.max(...done.map(x=>x.mcUni)):0;
+      return `<div class="panel"><div class="eyebrow">${done.length?`пройден ${done.length}× · лучший балл ${best}`:"ещё не проходили"}</div><h3 style="margin-top:4px">${esc(T.title)}</h3><p class="small muted">2 раздела × 22 вопроса и тема сочинения из этого буклета.</p><div class="row"><button class="btn primary small" data-off="${T.id}" data-mode="full">С сочинением</button><button class="btn small" data-off="${T.id}" data-mode="mc">Только вопросы</button></div></div>`;}).join("")}</div>`
+    :OFF===false?`<p class="note">Официальные тесты NITE подключаются только в опубликованной версии тренажёра.</p>`:""}
     ${S.sims.length?`<h2>Прошлые попытки</h2>`+simTable():""}`;
     return;
   }
@@ -770,16 +871,18 @@ function renderSim(){
   }
   // итог
   const r=X.result, pb=pctBelow(r.mcUni);
-  view().innerHTML=`<h2>Результат пробного экзамена</h2>
+  const OT=X.off?offTest(X.off):null;
+  view().innerHTML=`<h2>Результат: ${OT?esc(OT.title):"пробный экзамен"}</h2>
   <div class="kpis">
     <div class="kpi"><span class="eyebrow">Сырой балл</span><b>${r.raw} / 44</b><span class="small muted">правильных ответов</span></div>
     <div class="kpi"><span class="eyebrow">Вопросы, шкала NITE</span><b>${r.mcUni}</b><span class="small muted">≈ лучше, чем ${pb}% сдающих</span></div>
     <div class="kpi" id="essay-kpi"><span class="eyebrow">Сочинение</span><b>${X.essay.trim()?"…":"—"}</b><span class="small muted">${X.essay.trim()?(SAMPLE?"нажмите «Оценить»":"нужна проверка Claude"):"не писали"}</span></div>
     <div class="kpi" id="total-kpi"><span class="eyebrow">Общий балл</span><b>—</b><span class="small muted">после оценки сочинения</span></div>
   </div>
-  <p class="note">Перевод в шкалу 50–150 — по таблице из буклета NITE (весна 2021) и процентам сдающих оттуда же. Это ориентир, а не официальный балл: на нашем банке вопросов сложность другая.</p>
+  <p class="note">${OT?`Перевод в шкалу 50–150 — по таблице именно этого теста из буклета NITE, проценты сдающих — оттуда же. Сам NITE называет это оценкой для самопроверки, не официальным баллом. Достоверность высокая, если вы проходили тест впервые.`:"Перевод в шкалу 50–150 — по таблице из буклета NITE (весна 2021) и процентам сдающих оттуда же. Это ориентир, а не официальный балл: на нашем банке вопросов сложность другая."}</p>
   <div class="panel" style="margin-top:12px">${["sc","rs","rc"].map(t=>{const [o,n]=r.byType[t];return `<div class="meter"><span>${TYPE_NAMES[t]}</span><div class="bar"><i style="width:${n?o/n*100:0}%"></i></div><span class="num">${o}/${n}</span></div>`;}).join("")}</div>
   ${X.essay.trim()&&SAMPLE?`<div class="row" style="margin-top:12px"><button class="btn primary" data-xgrade>Оценить сочинение с Claude</button></div><div id="sim-essay-res"></div>`:""}
+  ${OT&&X.withEssay?samplesHTML(OT):""}
   <h2>Разбор ошибок (${r.wrong.length})</h2><div id="sim-review" style="display:grid;gap:12px"></div>
   <div class="row" style="margin-top:16px"><button class="btn" data-xclose>Готово</button></div>`;
   const rev=document.getElementById("sim-review");
@@ -787,7 +890,7 @@ function renderSim(){
     .map(({it,si,i})=>(it.type==="rc"?`<details class="small"><summary>Текст «${esc(it.p.title)}»</summary>${passageHTML(it.p)}</details>`:"")+questionHTML(it,i+1,{chosen:X.answers[si][it.qid]||0,reveal:true,qid:it.qid,extraChip:`<span class="chip drop">раздел ${si+1}</span>`})).join("")||`<p class="muted">Ошибок нет. Отличный результат.</p>`;
 }
 function simTable(){
-  return `<div class="tablebox panel"><table><thead><tr><th>Дата</th><th>Сырой</th><th>Вопросы</th><th>Сочинение</th><th>Общий</th></tr></thead><tbody>${S.sims.slice().reverse().map(s=>`<tr><td>${fmtDate(s.ts)}</td><td class="num">${s.raw}/44</td><td class="num">${s.mcUni}</td><td class="num">${s.essayUni||"—"}</td><td class="num"><b>${s.total||"—"}</b></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="tablebox panel"><table><thead><tr><th>Дата</th><th>Тест</th><th>Сырой</th><th>Вопросы</th><th>Сочинение</th><th>Общий</th></tr></thead><tbody>${S.sims.slice().reverse().map(s=>`<tr><td>${fmtDate(s.ts)}</td><td class="small">${s.off?esc((offTest(s.off)||{title:"NITE"}).title):"банк"}</td><td class="num">${s.raw}/44</td><td class="num">${s.mcUni}</td><td class="num">${s.essayUni||"—"}</td><td class="num"><b>${s.total||"—"}</b></td></tr>`).join("")}</tbody></table></div>`;
 }
 
 /* ============================================================
@@ -808,6 +911,7 @@ function renderEssay(){
     ${SAMPLE?`<button class="btn primary" data-esgrade>Проверить с Claude</button>`:`<span class="small muted">Проверка Claude доступна, когда страница открыта в Claude.</span>`}
   </div>
   <div id="es-res">${E.res?gradeHTML(E.res):""}</div>
+  ${OFF?samplesHTML(OFF.tests.find(t=>t.topic===E.topic)):""}
   <h2>Как оценивают</h2>
   <div class="grid2">
     <div class="panel"><h3>Содержание · <span class="he">תוכן</span></h3><p class="small">Есть ли ясная мысль, отвечает ли текст на тему, аргументы и детали. Ваше мнение само по себе не важно, важно, как оно обосновано.</p></div>
@@ -915,7 +1019,7 @@ function tasksFor(date){
         :{id:"sc2",k:"sc",need:2,label:"Ещё один блок «Дополнение»",note:"Когда наберётся статистика, здесь появится ваша слабая тема.",start:"sc",min:15}];
   if(i===1) return [
     {id:"rc",k:"rc",need:1,label:"Текст с вопросами",note:"Сначала читайте вопрос, потом ищите строку.",start:"rc",min:20},
-    {id:"words",manual:true,label:"Разобрать текст в «Словаре» и добавить 10 слов",note:"Страница «Словарь из текстов», ссылка на «Главной». Отметьте галочкой, когда сделаете.",min:15},
+    {id:"words",k:"words",need:10,label:"Разобрать текст в «Словаре» и добавить 10 слов",note:"Вкладка «Словарь»: вставьте текст, отметьте нужные слова. Засчитается само.",start:"words",min:15},
     {id:"cards",k:"cards",need:10,label:"10 карточек связок",note:"Повторение.",start:"cards",min:10}];
   if(i===2) return [
     {id:"essay",k:"essay",need:1,label:"Сочинение на время",note:SAMPLE?"15 минут, затем проверка Claude и разбор исправлений.":"15 минут. Отметьте галочкой, когда напишете.",start:"essay",min:45,manualOk:!SAMPLE}];
@@ -958,7 +1062,7 @@ function readiness(){
 }
 function startTask(start){
   if(start==="cards"){C.order=null;C.i=0;C.flip=false;go("cards");return;}
-  if(start==="essay"||start==="sim"){go(start);return;}
+  if(start==="essay"||start==="sim"||start==="words"){go(start);return;}
   P=buildPractice(start); P.fromPlan=true;
   if(!P.items.length){P=null;toast("Здесь пока пусто.");return;}
   go("practice");
@@ -1038,6 +1142,383 @@ function renderStats(){
   <div class="confirm">${resetAsk?`<span>Удалить всю статистику, экзамены и сочинения?</span><button class="btn" data-reset="yes">Да, удалить</button><button class="btn ghost" data-reset="no">Отмена</button>`:`<button class="btn ghost" data-reset="ask">Сбросить прогресс</button>`}</div></div>`;
 }
 
+
+/* ============================================================
+   СЛОВАРЬ ИЗ ТЕКСТОВ (вкладка «Словарь»)
+   Отдельный модуль: свои данные (карточки слов и тексты), свои
+   подвкладки. Карточки лежат в той же базе, что и прогресс,
+   отдельными документами с полем kind: "card" | "text".
+   ============================================================ */
+const WORDS=(()=>{
+
+/* ============================================================
+   ПРИМЕР РАЗБОРА. Показывается, пока вы не разобрали свой первый
+   текст: так видно, что получится. Подготовлен вручную.
+   ============================================================ */
+const EXAMPLE={id:"example",example:true,ts:0,title:"שינה וזיכרון",
+ text:"מחקרים רבים מראים כי לשינה יש תפקיד חשוב בתהליכי הלמידה והזיכרון. בעבר רווחה הדעה שבזמן השינה המוח נח, כלומר פעילותו כמעט נפסקת.",
+ sentences:[
+  {he:"מחקרים רבים מראים כי לשינה יש תפקיד חשוב בתהליכי הלמידה והזיכרון.",ru:"Многие исследования показывают, что сон играет важную роль в процессах обучения и памяти."},
+  {he:"בעבר רווחה הדעה שבזמן השינה המוח נח, כלומר פעילותו כמעט נפסקת.",ru:"Раньше было распространено мнение, что во время сна мозг отдыхает, то есть его активность почти прекращается."}],
+ words:[
+  {he:"מֶחְקָר",in_text:"מחקרים",root:"ח־ק־ר",pos:"сущ., м. р.",ru:"исследование",phrase_he:"עָרְכוּ מֶחְקָר עַל שֵׁינָה",phrase_ru:"провели исследование о сне",example_he:"הַמֶּחְקָר מַרְאֶה שֶׁשֵּׁינָה חֲשׁוּבָה לַזִּכָּרוֹן.",example_ru:"Исследование показывает, что сон важен для памяти.",family:[{he:"חוֹקֵר",ru:"исследователь"},{he:"לַחְקוֹר",ru:"исследовать"},{he:"חֲקִירָה",ru:"расследование"}],tip_ru:"Не путать: מֶחְקָר — научное исследование, חֲקִירָה — полицейское расследование.",yael:3},
+  {he:"מַרְאֶה",in_text:"מראים",root:"ר־א־ה",pos:"глагол, הפעיל",ru:"показывать",phrase_he:"הַנְּתוּנִים מַרְאִים כִּי…",phrase_ru:"данные показывают, что…",example_he:"הַמַּחְקָרִים מַרְאִים כִּי הַמַּצָּב מִשְׁתַּפֵּר.",example_ru:"Исследования показывают, что ситуация улучшается.",family:[{he:"לִרְאוֹת",ru:"видеть"},{he:"הֶרְאָה",ru:"показал"},{he:"נִרְאֶה",ru:"кажется, выглядит"}],tip_ru:"Биньян הפעיל часто значит «заставить сделать»: видеть → заставить видеть = показывать.",yael:3},
+  {he:"תַּפְקִיד",in_text:"תפקיד",root:"פ־ק־ד",pos:"сущ., м. р.",ru:"роль; должность",phrase_he:"יֵשׁ לְ… תַּפְקִיד חָשׁוּב בְּ…",phrase_ru:"… играет важную роль в …",example_he:"לַמּוֹרֶה יֵשׁ תַּפְקִיד חָשׁוּב בְּחַיֵּי הַתַּלְמִידִים.",example_ru:"Учитель играет важную роль в жизни учеников.",family:[{he:"פָּקִיד",ru:"служащий"},{he:"תִּפְקוּד",ru:"функционирование"}],tip_ru:"Конструкция целиком: יש ל-X תפקיד ב-Y. Пригодится в сочинении.",yael:3},
+  {he:"תַּהֲלִיךְ",in_text:"בתהליכי",root:"ה־ל־ך",pos:"сущ., м. р.",ru:"процесс",phrase_he:"בְּתַהֲלִיךְ הַלְּמִידָה",phrase_ru:"в процессе обучения",example_he:"זֶה תַּהֲלִיךְ אָרוֹךְ וְקָשֶׁה.",example_ru:"Это долгий и трудный процесс.",family:[{he:"הָלַךְ",ru:"шёл"},{he:"מַהֲלָךְ",ru:"ход, шаг"},{he:"הֲלִיכָה",ru:"ходьба"}],tip_ru:"В тексте בתהליכי = ב (в) + תהליכי (смихут мн. ч.: «процессы чего-то»).",yael:3},
+  {he:"זִכָּרוֹן",in_text:"והזיכרון",root:"ז־כ־ר",pos:"сущ., м. р.",ru:"память",phrase_he:"זִכָּרוֹן לְטוֹוַח אָרוֹךְ",phrase_ru:"долговременная память",example_he:"יֵשׁ לוֹ זִכָּרוֹן טוֹב לְשֵׁמוֹת.",example_ru:"У него хорошая память на имена.",family:[{he:"זָכַר",ru:"помнил"},{he:"נִזְכַּר",ru:"вспомнил"},{he:"הִזְכִּיר",ru:"напомнил, упомянул"}],tip_ru:"והזיכרון = ו (и) + ה (артикль) + זיכרון. Сначала снимайте приставки.",yael:2},
+  {he:"רָוַח",in_text:"רווחה",root:"ר־ו־ח",pos:"глагол, פעל",ru:"был распространён",phrase_he:"רָוְחָה הַדֵּעָה שֶׁ…",phrase_ru:"бытовало мнение, что…",example_he:"בֶּעָבָר רָוְחָה הַדֵּעָה שֶׁהָאֲדָמָה שְׁטוּחָה.",example_ru:"Раньше бытовало мнение, что Земля плоская.",family:[{he:"נָפוֹץ",ru:"распространённый (синоним)"},{he:"רֶוַח",ru:"прибыль"}],tip_ru:"Книжное слово, типичное для текстов YAEL. Учите всю фразу רווחה הדעה ש-.",yael:3},
+  {he:"כְּלוֹמַר",in_text:"כלומר",root:"",pos:"связка",ru:"то есть",phrase_he:"…, כְּלוֹמַר …",phrase_ru:"…, то есть …",example_he:"הוּא דּוּ־לְשׁוֹנִי, כְּלוֹמַר מְדַבֵּר שְׁתֵּי שָׂפוֹת.",example_ru:"Он двуязычный, то есть говорит на двух языках.",family:[{he:"דְּהַיְינוּ",ru:"то есть (книжн.)"}],tip_ru:"На экзамене כלומר подсказывает: дальше идёт пересказ сказанного другими словами.",yael:3},
+  {he:"נִפְסַק",in_text:"נפסקת",root:"פ־ס־ק",pos:"глагол, נפעל",ru:"прекратился",phrase_he:"הַגֶּשֶׁם נִפְסַק",phrase_ru:"дождь прекратился",example_he:"הַפְּעִילוּת נִפְסְקָה בִּגְלַל הַמִּלְחָמָה.",example_ru:"Деятельность прекратилась из-за войны.",family:[{he:"הִפְסִיק",ru:"прекратил (что-то)"},{he:"הַפְסָקָה",ru:"перерыв"},{he:"פִּסְקָה",ru:"абзац"}],tip_ru:"נפעל = само прекратилось; הפעיל הפסיק = кто-то прекратил. В тексте נפסקת — настоящее время, ж. р.",yael:2}],
+ grammar:[
+  {title_ru:"Приставки מש״ה וכל״ב",explain_ru:"7 букв прилипают к началу слова: מ (из), ש (что), ה (артикль), ו (и), כ (как), ל (к, для), ב (в). Длинное незнакомое слово сначала «раздевайте».",example_he:"בתהליכי = ב + תהליכי · והזיכרון = ו + ה + זיכרון · שבזמן = ש + ב + זמן"},
+  {title_ru:"כי после глаголов речи = «что»",explain_ru:"После מראים, אמר, טען, הודיע слово כי значит «что», а не «потому что».",example_he:"מחקרים מראים כי…"}]};
+
+/* ============================================================
+   СОСТОЯНИЕ И ХРАНЕНИЕ
+   Карточка: {id, kind:"card", he, root, pos, ru, phrase_he, phrase_ru,
+   example_he, example_ru, family[], tip_ru, yael, src, box, due, seen, ok, ts}
+   ============================================================ */
+const LS="yael-words-v1";
+const INTERVALS=[0,1,3,7,14,30,60];              // дни для коробок 0..6
+let CARDS={}, TEXTS={}, CUR=null, DB=null, UID=null, SAMPLE=null, CAN_IMG=false;
+try{const d=JSON.parse(localStorage.getItem(LS)||"null");if(d){CARDS=d.cards||{};TEXTS=d.texts||{};}}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({cards:CARDS,texts:TEXTS}));}catch(e){}}
+async function putDoc(id,obj){saveLocal();if(DB&&UID){try{await DB.doc("data/users/"+UID+"/"+id).set(obj);setSync("Сохранено в вашем аккаунте Claude");}catch(e){setSync("Не удалось сохранить в аккаунт, данные в этом браузере");}}}
+async function delDoc(id){saveLocal();if(DB&&UID){try{await DB.doc("data/users/"+UID+"/"+id).delete();}catch(e){}}}
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const view=()=>document.getElementById("wview");
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+const NIKUD=/[֑-ׇ]/g;
+function plain(s){return String(s||"").replace(NIKUD,"").replace(/[״"׳']/g,"").trim();}
+function dayEnd(){const d=new Date();d.setHours(23,59,59,999);return d.getTime();}
+function isDue(c){return (c.due||0)<=dayEnd();}
+function dueCards(){return Object.values(CARDS).filter(isDue);}
+function newToday(){const s=new Date();s.setHours(0,0,0,0);return Object.values(CARDS).filter(c=>c.firstSeen&&c.firstSeen>=s.getTime()).length;}
+function pips(box){return `<span class="wpips" title="Коробка ${box} из 6">${[1,2,3,4,5,6].map(i=>`<i class="${i<=box?"on":""}"></i>`).join("")}</span>`;}
+function updateBadge(){const n=dueCards().length,b=document.getElementById("due-badge");b.textContent=n;b.hidden=!n;}
+function sampleErr(e){
+  const c=e&&e.code;
+  if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){SAMPLE=null;return "Claude недоступен на этой странице. Разбор текстов работает, только когда страница открыта в Claude.";}
+  if(c==="rate_limited") return "Слишком много запросов. Подождите минуту и нажмите ещё раз.";
+  if(c==="invalid_json") return "Claude ответил в неожиданном формате. Нажмите ещё раз.";
+  if(c==="prompt_too_large") return "Текст слишком длинный. Разберите его по частям, до 1500 знаков за раз.";
+  if(c==="image_rejected") return "Это фото не подходит. Попробуйте другое: JPG или PNG, текст крупно и чётко.";
+  if(c==="refused") return "Claude отказался разбирать этот текст.";
+  if(c==="cancelled") return "";
+  return "Связь с Claude прервалась. Попробуйте ещё раз.";
+}
+
+/* ============================================================
+   РАЗБОР ТЕКСТА
+   ============================================================ */
+let IMG=null, busy=null;
+const PROMPT=`Ты преподаёшь иврит русскоязычной студентке уровня бет–гимель. Она готовится к тесту יע״ל и потом будет учиться на медсестру. Разбери текст на иврите ниже${"{IMG}"}.
+
+Задачи:
+1. Разбей текст на предложения и дай к каждому перевод на русский (естественный, не дословный).
+2. Выбери 8–20 слов и выражений, которые стоит выучить. Пропускай самые простые слова уровня алеф (בית, הוא, גדול…), если они не входят в устойчивое выражение. Предпочитай: академические и книжные слова, связки, глаголы с управлением, новостную и медицинскую лексику, идиомы.
+3. Для каждого слова дай карточку для изучения ФРАЗАМИ: короткое живое словосочетание (коллокацию), в котором это слово обычно встречается, и отдельный пример-предложение.
+4. Добавь 1–3 грамматические заметки именно по этому тексту (приставки, смихут, биньян, управление).
+
+Правила:
+- he: словарная форма с огласовками (глагол — прошедшее время, 3 л. м. р.; существительное — ед. ч.).
+- in_text: слово ТОЧНО так, как оно написано в тексте, со всеми приставками, без огласовок (чтобы его можно было найти поиском в тексте).
+- root: корень через ־, например "ת־ק־ף"; пустая строка, если корня нет.
+- phrase_he, example_he: с огласовками. family: 2–3 однокоренных слова с огласовками.
+- tip_ru: одна полезная подсказка: как снять приставки, ловушка, похожее слово, чем полезно на YAEL.
+- yael: насколько слово полезно для теста יע״ל, 1–3.
+- title: короткое название текста на иврите (2–4 слова).
+
+Ответь только JSON такого вида:
+{"title":"…","sentences":[{"he":"…","ru":"…"}],"words":[{"he":"…","in_text":"…","root":"…","pos":"глагол, הפעיל","ru":"…","phrase_he":"…","phrase_ru":"…","example_he":"…","example_ru":"…","family":[{"he":"…","ru":"…"}],"tip_ru":"…","yael":3}],"grammar":[{"title_ru":"…","explain_ru":"…","example_he":"…"}]}
+
+Текст:
+`;
+function renderParse(){
+  const show=CUR||(!Object.keys(TEXTS).length?EXAMPLE:null);
+  view().innerHTML=`
+  <h2>Вставь текст на иврите</h2>
+  <div class="panel">
+    <textarea class="src" id="src" dir="rtl" lang="he" placeholder="הדביקו כאן טקסט: חדשות, מאמר, קטע מבחינה…"></textarea>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <div class="row">
+        ${CAN_IMG?`<label class="btn ghost" for="img">Фото текста</label><input type="file" id="img" accept="image/*" hidden>`:""}
+        <span id="imgbox" class="small muted"></span>
+      </div>
+      <div class="row"><span class="small muted" id="len">0 / 1500</span>
+      ${SAMPLE?`<button class="btn primary" id="go">Разобрать</button>`:`<span class="small muted">Разбор работает, когда страница открыта в Claude.</span>`}</div>
+    </div>
+    <div id="status" class="small muted" style="margin-top:8px"></div>
+  </div>
+  <div id="result">${show?analysisHTML(show):""}</div>`;
+}
+function analysisHTML(a){
+  const inDeck=new Set(Object.values(CARDS).map(c=>plain(c.he)+"|"+c.ru));
+  let text=esc(a.text||"");
+  // подсветить слова в тексте: длинные сначала, чтобы не ломать вложенные совпадения
+  const ws=(a.words||[]).map((w,i)=>({w,i})).filter(x=>x.w.in_text).sort((x,y)=>y.w.in_text.length-x.w.in_text.length);
+  const marks=[];
+  ws.forEach(({w,i})=>{const t=esc(plain(w.in_text)); if(!t) return; const k="\u0001"+marks.length+"\u0002"; if(text.includes(t)){text=text.replace(t,k);marks.push(`<mark data-jump="${i}">${t}</mark>`);}});
+  marks.forEach((m,n)=>{text=text.replace("\u0001"+n+"\u0002",m);});
+  const words=(a.words||[]).map((w,i)=>{
+    const has=inDeck.has(plain(w.he)+"|"+w.ru);
+    return `<div class="wcard ${has?"":"picked"}" id="w${i}">
+      <div class="wtop"><div><div class="word">${esc(w.he)}</div><div class="ru">${esc(w.ru)}</div><div class="small muted">${esc(w.pos||"")}</div></div>
+      <div style="display:grid;gap:6px;justify-items:end">${w.root?`<span class="root">${esc(w.root)}</span>`:""}<span class="stars" title="Полезность для YAEL">${"★".repeat(+w.yael||1)}${"☆".repeat(3-(+w.yael||1))}</span></div></div>
+      ${w.phrase_he?`<div class="phrase"><div class="eyebrow">Учите фразой</div><div class="he">${esc(w.phrase_he)}</div><div class="small">${esc(w.phrase_ru)}</div></div>`:""}
+      ${w.example_he?`<div><div class="he" style="font-size:17px">${esc(w.example_he)}</div><div class="small muted">${esc(w.example_ru)}</div></div>`:""}
+      ${(w.family||[]).length?`<div class="fam">${w.family.map(f=>`<span><b>${esc(f.he)}</b> ${esc(f.ru)}</span>`).join("")}</div>`:""}
+      ${w.tip_ru?`<div class="tip">${esc(w.tip_ru)}</div>`:""}
+      ${has?`<span class="chip ok">уже в словаре</span>`:`<label class="pick"><input type="checkbox" data-pick="${i}" checked> добавить в карточки</label>`}
+    </div>`;}).join("");
+  const pickable=(a.words||[]).filter(w=>!inDeck.has(plain(w.he)+"|"+w.ru)).length;
+  return `
+  <div class="row" style="justify-content:space-between;margin-top:22px">
+    <div><div class="eyebrow">${a.example?"Пример разбора":"Разбор"}${a.ts?" · "+new Date(a.ts).toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):""}</div><h2 style="margin:4px 0 0" class="he">${esc(a.title||"")}</h2></div>
+    ${a.example?`<span class="chip drop">пример: так будет выглядеть ваш текст</span>`:""}
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="panel"><div class="eyebrow" style="margin-bottom:6px">Текст · нажмите на выделенное слово</div><div class="orig">${text}</div></div>
+    <div class="panel"><div class="eyebrow">Перевод по предложениям</div>${(a.sentences||[]).map(s=>`<div class="sent"><div class="he">${esc(s.he)}</div><div class="ru">${esc(s.ru)}</div></div>`).join("")}</div>
+  </div>
+  ${(a.grammar||[]).length?`<h2>Грамматика из этого текста</h2><div class="wcards">${a.grammar.map(g=>`<div class="wcard"><h3>${esc(g.title_ru)}</h3><p class="small" style="margin:0">${esc(g.explain_ru)}</p>${g.example_he?`<div class="phrase"><div class="he">${esc(g.example_he)}</div></div>`:""}</div>`).join("")}</div>`:""}
+  <div class="row" style="justify-content:space-between;margin-top:20px"><h2 style="margin:0">Слова (${(a.words||[]).length})</h2>
+    ${pickable?`<button class="btn primary" data-add="${esc(a.id)}">Добавить выбранные в карточки</button>`:`<span class="chip ok">все слова уже в словаре</span>`}</div>
+  <div class="wcards" style="margin-top:12px">${words}</div>
+  <details class="panel" style="margin-top:16px"><summary><b>Как учить слова из текста</b></summary>
+    <p style="margin-top:10px"><b>Фразой, а не словом.</b> «תַּפְקִיד» забудется, а «יש ל… תפקיד חשוב ב…» запомнится, и её можно сразу вставить в сочинение.</p>
+    <p><b>Через корень.</b> Корень в розовой рамке. Знаете корень — угадаете на экзамене незнакомое слово из той же семьи.</p>
+    <p><b>Сначала узнавать, потом вспоминать.</b> Первые повторы: иврит → русский. После трёх удачных карточка переворачивается: русский → иврит.</p>
+    <p><b>Повторять с перерывами:</b> через 1, 3, 7, 14, 30 дней. Вкладка «Повторить» сама показывает, что пора.</p>
+    <p style="margin:0"><b>10–15 новых слов в день.</b> Больше не удержится, а с повторами это около 1000 слов за 3 месяца.</p>
+  </details>`;
+}
+async function parse(){
+  const src=$("#src").value.trim();
+  if(!src&&!IMG){toast("Вставьте текст или выберите фото.");return;}
+  if(src.length>1500){toast("Слишком длинно. До 1500 знаков за раз.");return;}
+  const btn=$("#go"),st=$("#status");
+  btn.disabled=true; st.textContent="Claude разбирает текст… обычно 20–60 секунд."; busy=new AbortController();
+  const prompt=PROMPT.replace("{IMG}",IMG?" (текст на приложенном фото; сначала перепиши его в поле text)":"")+(src||"(текст на фото)")+(IMG?'\n\nДобавь в JSON поле "text" — текст с фото, как он написан.':"");
+  try{
+    const opts={cache:false,signal:busy.signal}; if(IMG) opts.images=IMG;
+    const r=await SAMPLE.json(prompt,opts);
+    if(!r||!Array.isArray(r.words)) throw {code:"invalid_json"};
+    const a={id:uid("t_"),kind:"text",ts:Date.now(),title:String(r.title||"טקסט"),text:String(src||r.text||"").slice(0,3000),
+      sentences:(Array.isArray(r.sentences)?r.sentences:[]).map(s=>({he:String(s.he||""),ru:String(s.ru||"")})),
+      words:r.words.filter(w=>w&&w.he&&w.ru).slice(0,25).map(w=>({he:String(w.he),in_text:String(w.in_text||""),root:String(w.root||""),pos:String(w.pos||""),ru:String(w.ru),
+        phrase_he:String(w.phrase_he||""),phrase_ru:String(w.phrase_ru||""),example_he:String(w.example_he||""),example_ru:String(w.example_ru||""),
+        family:(Array.isArray(w.family)?w.family:[]).slice(0,4).map(f=>({he:String(f.he||""),ru:String(f.ru||"")})),tip_ru:String(w.tip_ru||""),yael:Math.max(1,Math.min(3,Math.round(+w.yael||2)))})),
+      grammar:(Array.isArray(r.grammar)?r.grammar:[]).slice(0,4).map(g=>({title_ru:String(g.title_ru||""),explain_ru:String(g.explain_ru||""),example_he:String(g.example_he||"")}))};
+    TEXTS[a.id]=a; CUR=a; putDoc(a.id,a); IMG=null;
+    renderParse(); document.getElementById("result").scrollIntoView({behavior:"smooth"});
+  }catch(e){st.textContent=sampleErr(e)||"Остановлено.";btn.disabled=false;}
+}
+function addPicked(id){
+  const a=id==="example"?EXAMPLE:TEXTS[id]; if(!a) return;
+  const picked=[...document.querySelectorAll("[data-pick]")].filter(x=>x.checked).map(x=>a.words[+x.dataset.pick]);
+  if(!picked.length){toast("Отметьте хотя бы одно слово.");return;}
+  picked.forEach(w=>{const c=Object.assign({},w,{id:uid("c_"),kind:"card",src:a.id,srcTitle:a.title,box:0,due:Date.now(),seen:0,ok:0,ts:Date.now()});delete c.in_text;CARDS[c.id]=c;putDoc(c.id,c);});
+  updateBadge(); logAct("words",picked.length); toast("Добавлено карточек: "+picked.length); renderParse();
+}
+
+/* ============================================================
+   ПОВТОРЕНИЕ (карточки с интервалами, система Лейтнера)
+   ============================================================ */
+let R=null;
+function startReview(){
+  const due=dueCards().sort((a,b)=>(a.box-b.box)||(a.due-b.due));
+  const fresh=due.filter(c=>!c.seen), old=due.filter(c=>c.seen);
+  const room=Math.max(0,15-newToday());                 // не больше 15 новых в день
+  R={queue:old.concat(fresh.slice(0,room)).slice(0,40),i:0,flip:false,done:0,good:0,again:[]};
+}
+function highlight(phrase,word){
+  const p=esc(phrase), w=esc(plain(word));
+  const re=new RegExp("(\\S*"+w.split("").map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[\\u0591-\\u05C7]*").join("")+"\\S*)");
+  return re.test(p)?p.replace(re,"<b>$1</b>"):p+`<div style="margin-top:8px"><b>${esc(word)}</b></div>`;
+}
+function renderReview(){
+  if(!R) startReview();
+  const total=Object.keys(CARDS).length;
+  if(!total){view().innerHTML=`<h2>Повторение</h2><div class="panel"><p>Карточек пока нет. Разберите текст во вкладке «Разобрать текст» и добавьте слова, они появятся здесь.</p><button class="btn primary" data-tab-go="parse">Разобрать текст</button></div>`;return;}
+  const c=R.queue[R.i];
+  if(!c){
+    const next=Object.values(CARDS).filter(x=>!isDue(x)).sort((a,b)=>a.due-b.due)[0];
+    view().innerHTML=`<h2>На сегодня всё</h2><div class="kpis">
+      <div class="kpi"><span class="eyebrow">Повторено</span><b>${R.done}</b><span class="small muted">карточек сейчас</span></div>
+      <div class="kpi"><span class="eyebrow">Вспомнила</span><b>${R.done?Math.round(R.good/R.done*100)+"%":"—"}</b><span class="small muted">с первого раза</span></div>
+      <div class="kpi"><span class="eyebrow">Всего слов</span><b>${total}</b><span class="small muted">в словаре</span></div></div>
+      <p class="note">${next?"Следующие карточки: "+new Date(next.due).toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"short"})+".":""} ${newToday()>=15?"Лимит 15 новых слов на сегодня набран, остальные новые придут завтра.":""}</p>
+      <div class="row"><button class="btn primary" data-tab-go="parse">Разобрать ещё текст</button><button class="btn" data-restart>Проверить ещё раз</button></div>`;
+    return;
+  }
+  const reverse=c.box>=3;                                  // после 3 удачных — русский → иврит
+  const front=reverse
+    ?`<div><div class="eyebrow" style="margin-bottom:10px">Вспомните на иврите</div><div class="qru">${esc(c.phrase_ru||c.ru)}</div>${c.phrase_ru?`<div class="small muted" style="margin-top:6px">слово: ${esc(c.ru)}</div>`:""}</div>`
+    :`<div><div class="eyebrow" style="margin-bottom:10px">Что значит выделенное?</div><div class="wq">${c.phrase_he?highlight(c.phrase_he,c.he):`<b>${esc(c.he)}</b>`}</div></div>`;
+  const back=`<div class="ans"><div class="big">${esc(c.he)}</div><div class="ru" style="font-size:18px">${esc(c.ru)}</div>
+    ${c.phrase_he?`<div class="phrase"><div class="he" style="text-align:center">${esc(c.phrase_he)}</div><div class="small">${esc(c.phrase_ru)}</div></div>`:""}
+    ${c.example_he?`<div><div class="he" style="text-align:center;font-size:17px">${esc(c.example_he)}</div><div class="small muted">${esc(c.example_ru)}</div></div>`:""}
+    <div class="row" style="justify-content:center">${c.root?`<span class="root">${esc(c.root)}</span>`:""}${(c.family||[]).map(f=>`<span class="small"><b class="he">${esc(f.he)}</b> ${esc(f.ru)}</span>`).join(" · ")}</div>
+    ${c.tip_ru?`<div class="tip">${esc(c.tip_ru)}</div>`:""}</div>`;
+  view().innerHTML=`<div class="row" style="justify-content:space-between;margin-top:14px"><span class="small muted num">${R.i+1} / ${R.queue.length}</span><span class="row small muted">${!c.seen?'<span class="chip drop">новое</span>':""}${pips(c.box)}</span></div>
+  <div class="bar" style="margin-top:8px"><i style="width:${R.i/R.queue.length*100}%"></i></div>
+  <div class="panel flashcard" style="margin-top:12px" data-flip role="button" tabindex="0" aria-label="Показать ответ">${front}${R.flip?back:`<div class="small muted">Нажмите, чтобы проверить себя</div>`}</div>
+  ${R.flip?`<div class="grades"><button class="btn g0" data-grade="0">Не помню<small>покажу ещё сегодня</small></button><button class="btn" data-grade="1">Трудно<small>завтра</small></button><button class="btn g2" data-grade="2">Помню<small>через ${INTERVALS[Math.min(6,c.box+1)]} дн.</small></button></div>`:""}`;
+}
+function grade(g){
+  const c=R.queue[R.i]; if(!c) return;
+  if(!c.seen) c.firstSeen=Date.now();
+  c.seen=(c.seen||0)+1; R.done++;
+  if(g===0){c.box=0;c.due=Date.now();R.queue.push(c);}               // вернётся в конце сессии
+  else if(g===1){c.due=Date.now()+864e5;if(!R.again.includes(c.id))R.good++;}
+  else{c.box=Math.min(6,(c.box||0)+1);c.ok=(c.ok||0)+1;c.due=Date.now()+INTERVALS[c.box]*864e5;if(!R.again.includes(c.id))R.good++;}
+  if(g===0) R.again.push(c.id);
+  CARDS[c.id]=c; putDoc(c.id,c); R.i++; R.flip=false; updateBadge(); renderReview();
+}
+
+/* ============================================================
+   СЛОВАРЬ
+   ============================================================ */
+let Q="", delAsk=null;
+function renderDict(){
+  const all=Object.values(CARDS).sort((a,b)=>b.ts-a.ts);
+  const q=Q.trim().toLowerCase(), qp=plain(Q);
+  const list=all.filter(c=>!q||plain(c.he).includes(qp)||String(c.ru).toLowerCase().includes(q)||plain(c.root).replace(/־/g,"").includes(qp.replace(/־/g,"")));
+  const learned=all.filter(c=>c.box>=4).length;
+  view().innerHTML=`<h2>Мой словарь</h2>
+  <div class="kpis"><div class="kpi"><span class="eyebrow">Слов</span><b>${all.length}</b></div><div class="kpi"><span class="eyebrow">Выучено</span><b>${learned}</b><span class="small muted">коробка 4+ (держится неделю и дольше)</span></div><div class="kpi"><span class="eyebrow">К повтору сегодня</span><b>${dueCards().length}</b></div></div>
+  ${SAMPLE?`<div class="panel" style="margin-top:12px"><h3>Добавить одно слово</h3><div class="row"><input type="text" id="one" dir="rtl" lang="he" placeholder="מילה או צירוף" style="flex:1;min-width:160px;font-family:var(--f-he);font-size:18px"><button class="btn primary" id="one-go">Сделать карточку</button></div><div class="small muted" id="one-st" style="margin-top:6px">Claude подберёт перевод, корень, фразу и пример.</div></div>`:""}
+  <div class="row" style="margin-top:14px"><input type="search" id="q" placeholder="Поиск: слово, перевод или корень" value="${esc(Q)}" style="flex:1;min-width:200px"></div>
+  ${list.length?`<div class="tablebox panel" style="margin-top:12px;padding:6px 10px"><table><thead><tr><th>Слово</th><th>Перевод</th><th>Фраза</th><th>Корень</th><th>Знание</th><th></th></tr></thead><tbody>
+  ${list.map(c=>`<tr><td class="he">${esc(c.he)}</td><td>${esc(c.ru)}</td><td><div class="he" style="font-size:16px">${esc(c.phrase_he)}</div><div class="small muted">${esc(c.phrase_ru)}</div></td><td class="he" style="color:var(--drop)">${esc(c.root)}</td><td>${pips(c.box||0)}</td>
+  <td>${delAsk===c.id?`<span class="row" style="gap:6px"><button class="btn small" data-del-yes="${c.id}">Удалить</button><button class="btn ghost small" data-del-no>Нет</button></span>`:`<button class="btn ghost small" data-del="${c.id}" aria-label="Удалить ${esc(c.he)}">×</button>`}</td></tr>`).join("")}
+  </tbody></table></div>`:`<p class="muted" style="margin-top:12px">${all.length?"Ничего не нашлось.":"Словарь пуст. Разберите текст и добавьте слова."}</p>`}`;
+}
+async function addOne(){
+  const w=$("#one").value.trim(); if(!w) return;
+  const st=$("#one-st"),btn=$("#one-go"); btn.disabled=true; st.textContent="Claude готовит карточку…";
+  try{
+    const r=await SAMPLE.json(`Сделай учебную карточку для русскоязычной студентки (иврит бет–гимель, готовится к יע״ל) для слова или выражения на иврите: «${w}». Если это форма с приставками или спряжённая форма — дай словарную форму. Ответь только JSON: {"he":"словарная форма с огласовками","root":"корень через ־ или пустая строка","pos":"часть речи, биньян","ru":"перевод","phrase_he":"частая короткая фраза с этим словом, с огласовками","phrase_ru":"перевод фразы","example_he":"пример-предложение с огласовками","example_ru":"перевод","family":[{"he":"однокоренное слово","ru":"перевод"}],"tip_ru":"одна подсказка: ловушка, похожее слово или управление","yael":1}`,{modelTier:"quick",cache:false});
+    if(!r||!r.he||!r.ru) throw {code:"invalid_json"};
+    const c={id:uid("c_"),kind:"card",he:String(r.he),root:String(r.root||""),pos:String(r.pos||""),ru:String(r.ru),phrase_he:String(r.phrase_he||""),phrase_ru:String(r.phrase_ru||""),example_he:String(r.example_he||""),example_ru:String(r.example_ru||""),family:(Array.isArray(r.family)?r.family:[]).slice(0,4).map(f=>({he:String(f.he||""),ru:String(f.ru||"")})),tip_ru:String(r.tip_ru||""),yael:Math.max(1,Math.min(3,Math.round(+r.yael||2))),src:"manual",srcTitle:"вручную",box:0,due:Date.now(),seen:0,ok:0,ts:Date.now()};
+    CARDS[c.id]=c; putDoc(c.id,c); updateBadge(); logAct("words",1); toast("Карточка «"+plain(c.he)+"» добавлена"); renderDict();
+  }catch(e){st.textContent=sampleErr(e)||"Остановлено.";btn.disabled=false;}
+}
+
+/* ============================================================
+   МОИ ТЕКСТЫ
+   ============================================================ */
+let tDel=null;
+function renderTexts(){
+  const list=Object.values(TEXTS).sort((a,b)=>b.ts-a.ts);
+  view().innerHTML=`<h2>Мои тексты</h2>${list.length?`<div class="wcards">${list.map(t=>{const n=Object.values(CARDS).filter(c=>c.src===t.id).length;
+    return `<div class="wcard"><div class="eyebrow">${new Date(t.ts).toLocaleDateString("ru-RU",{day:"numeric",month:"long"})}</div><div class="word" style="font-size:22px">${esc(t.title)}</div>
+    <div class="he small muted" style="font-size:15px">${esc(String(t.text).slice(0,110))}${t.text.length>110?"…":""}</div>
+    <div class="small muted">${t.words.length} слов разобрано · ${n} в карточках</div>
+    <div class="row"><button class="btn small primary" data-open="${t.id}">Открыть</button>${tDel===t.id?`<button class="btn small" data-tdel-yes="${t.id}">Удалить текст</button><button class="btn ghost small" data-tdel-no>Отмена</button>`:`<button class="btn ghost small" data-tdel="${t.id}">Удалить</button>`}</div></div>`;}).join("")}</div>
+    <p class="note">При удалении текста его карточки остаются в словаре.</p>`
+  :`<div class="panel"><p>Здесь будут все разобранные тексты. Можно вернуться и добавить слова, которые пропустили.</p><button class="btn primary" data-tab-go="parse">Разобрать первый текст</button></div>`}`;
+}
+
+/* ============================================================
+   НАВИГАЦИЯ И СОБЫТИЯ
+   ============================================================ */
+let WT=null;
+const SUBS=[["parse","Разобрать текст"],["review","Повторить"],["dict","Мой словарь"],["texts","Мои тексты"]];
+function wgo(tab,keepScroll){
+  WT=tab;
+  try{localStorage.setItem(LS+"-tab",tab);}catch(e){}
+  if(tab==="review") R=null;
+  const n=dueCards().length;
+  document.getElementById("view").innerHTML=`<nav class="subtabs" aria-label="Словарь">${SUBS.map(([k,t])=>`<button data-wtab="${k}" aria-selected="${k===tab}">${t}${k==="review"&&n?` <span class="num">(${n})</span>`:""}</button>`).join("")}</nav><div id="wview"></div>`;
+  ({parse:renderParse,review:renderReview,dict:renderDict,texts:renderTexts})[tab]();
+  updateBadge(); if(!keepScroll) window.scrollTo({top:0});
+}
+const MAIN=document.getElementById("view");
+MAIN.addEventListener("click",e=>{
+  if(TAB!=="words") return;
+  const t=e.target, f=s=>t.closest(s);
+  if(f("[data-wtab]")){wgo(f("[data-wtab]").dataset.wtab);return;}
+  if(f("[data-tab-go]")){wgo(f("[data-tab-go]").dataset.tabGo);return;}
+  if(f("#go")){parse();return;}
+  if(f("[data-add]")){addPicked(f("[data-add]").dataset.add);return;}
+  const m=f("mark[data-jump]"); if(m){const el=document.getElementById("w"+m.dataset.jump);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("wflash");void el.offsetWidth;el.classList.add("wflash");}return;}
+  if(WT==="review"){
+    if(f("[data-grade]")){grade(+f("[data-grade]").dataset.grade);return;}
+    if(f("[data-flip]")&&!R.flip){R.flip=true;renderReview();return;}
+    if(f("[data-restart]")){R=null;startReview();if(!R.queue.length){R.queue=Object.values(CARDS).filter(c=>c.seen).sort(()=>Math.random()-.5).slice(0,15);}renderReview();return;}
+  }
+  if(WT==="dict"){
+    if(f("#one-go")){addOne();return;}
+    if(f("[data-del]")){delAsk=f("[data-del]").dataset.del;renderDict();return;}
+    if(f("[data-del-no]")){delAsk=null;renderDict();return;}
+    if(f("[data-del-yes]")){const id=f("[data-del-yes]").dataset.delYes;delete CARDS[id];delDoc(id);delAsk=null;updateBadge();renderDict();return;}
+  }
+  if(WT==="texts"){
+    if(f("[data-open]")){CUR=TEXTS[f("[data-open]").dataset.open];wgo("parse");setTimeout(()=>document.getElementById("result").scrollIntoView(),0);return;}
+    if(f("[data-tdel]")){tDel=f("[data-tdel]").dataset.tdel;renderTexts();return;}
+    if(f("[data-tdel-no]")){tDel=null;renderTexts();return;}
+    if(f("[data-tdel-yes]")){const id=f("[data-tdel-yes]").dataset.tdelYes;delete TEXTS[id];delDoc(id);if(CUR&&CUR.id===id)CUR=null;tDel=null;renderTexts();return;}
+  }
+});
+MAIN.addEventListener("keydown",e=>{
+  if(TAB!=="words") return;
+  if(WT==="review"&&R&&R.queue[R.i]){
+    if((e.key==="Enter"||e.key===" ")&&!R.flip&&e.target.closest("[data-flip]")){e.preventDefault();R.flip=true;renderReview();}
+  }
+  if(e.target.id==="one"&&e.key==="Enter") addOne();
+});
+document.addEventListener("keydown",e=>{if(TAB==="words"&&WT==="review"&&R&&R.flip&&["1","2","3"].includes(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))grade(+e.key-1);});
+MAIN.addEventListener("input",e=>{
+  if(TAB!=="words") return;
+  if(e.target.id==="src"){const n=e.target.value.length,l=$("#len");l.textContent=n+" / 1500";l.style.color=n>1500?"var(--bad)":"";}
+  if(e.target.id==="q"){Q=e.target.value;const pos=e.target.selectionStart;renderDict();const q=$("#q");q.focus();q.setSelectionRange(pos,pos);}
+});
+MAIN.addEventListener("change",e=>{
+  if(TAB!=="words") return;
+  if(e.target.id==="img"){const file=e.target.files[0];if(!file)return;IMG=file;
+    const url=URL.createObjectURL(file);$("#imgbox").innerHTML=`<img class="thumb" src="${url}" alt="Фото текста"> <button class="btn ghost small" id="img-x">Убрать</button>`;}
+  if(e.target.dataset&&e.target.dataset.pick!==undefined){e.target.closest(".wcard").classList.toggle("picked",e.target.checked);}
+});
+MAIN.addEventListener("click",e=>{if(TAB==="words"&&e.target.id==="img-x"){IMG=null;$("#imgbox").innerHTML="";const i=$("#img");if(i)i.value="";}});
+
+
+/* ---- связь с остальным тренажёром ---- */
+function show(){
+  let t=WT;
+  if(!t){try{t=localStorage.getItem(LS+"-tab");}catch(e){} if(!SUBS.some(x=>x[0]===t)) t=dueCards().length?"review":"parse";}
+  wgo(t);
+}
+async function attach(db,uidv,sample){
+  SAMPLE=sample;
+  if(sample){try{const l=await sample.limits();CAN_IMG=!!(l&&l.images);}catch(e){CAN_IMG=false;}}
+  if(db&&uidv){
+    try{
+      const snap=await db.collection("data/users/"+uidv).limit(1000).get();
+      const c={},t={};
+      snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(v.kind==="card")c[d.id]=v;else if(v.kind==="text")t[d.id]=v;});
+      DB=db;UID=uidv;
+      if(Object.keys(c).length||Object.keys(t).length){CARDS=c;TEXTS=t;saveLocal();}
+      else{ // первый вход с аккаунтом: перенести то, что уже было в браузере
+        for(const v of Object.values(CARDS)) await db.doc("data/users/"+uidv+"/"+v.id).set(v);
+        for(const v of Object.values(TEXTS)) await db.doc("data/users/"+uidv+"/"+v.id).set(v);
+      }
+    }catch(e){DB=null;}
+  }
+  updateBadge();
+  if(TAB==="words"){
+    const typing=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if(!typing&&!(WT==="review"&&R&&R.i>0)) wgo(WT,true);
+  }
+}
+return {show,attach,badge:updateBadge,dueCount:()=>dueCards().length};
+})();
+
 /* ============================================================
    НАВИГАЦИЯ И СОБЫТИЯ
    ============================================================ */
@@ -1046,6 +1527,7 @@ function go(tab){
   TAB=tab;
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
   try{localStorage.setItem(LS+"-tab",tab);}catch(e){}
+  if(tab==="words"){WORDS.show();return;}
   ({home:renderHome,plan:renderPlan,practice:renderPractice,sim:renderSim,essay:renderEssay,cards:renderCards,stats:renderStats})[tab]();
   window.scrollTo({top:0});
 }
@@ -1071,6 +1553,7 @@ view().addEventListener("click",async e=>{
   // экзамен
   if(TAB==="sim"){
     const s=t.closest("[data-sim]"); if(s){startSim(s.dataset.sim==="full");return;}
+    const o=t.closest("[data-off]"); if(o){startOfficial(o.dataset.off,o.dataset.mode==="full");return;}
     if(X&&X.stage<=1){
       const opt=t.closest(".opt");
       if(opt){const it=X.sections[X.stage][X.idx];X.answers[X.stage][it.qid]=+opt.dataset.n;renderSim();return;}
@@ -1097,7 +1580,7 @@ view().addEventListener("click",async e=>{
   }
   // сочинение
   if(TAB==="essay"){
-    if(t.closest("[data-newtopic]")){E.topic=shuffle(TOPICS.filter(x=>x!==E.topic))[0];E.res=null;saveDraft();renderEssay();return;}
+    if(t.closest("[data-newtopic]")){E.topic=shuffle(allTopics().filter(x=>x!==E.topic))[0];E.res=null;saveDraft();renderEssay();return;}
     if(t.closest("[data-estimer]")){
       if(E.running){E.running=false;clearInterval(essayI);}
       else{E.running=true;E.end=Date.now()+15*60*1000;clearInterval(essayI);essayI=setInterval(()=>{const el=document.getElementById("es-timer");const left=(E.end-Date.now())/1000;if(el){el.textContent=fmtTime(left);el.classList.toggle("low",left<120);}if(left<=0){E.running=false;clearInterval(essayI);toast("15 минут прошло. На экзамене здесь сдают лист.");if(TAB==="essay")renderEssay();}},500);}
@@ -1129,8 +1612,10 @@ view().addEventListener("input",e=>{
    ЗАПУСК
    ============================================================ */
 let startTab="plan"; try{startTab=localStorage.getItem(LS+"-tab")||"plan";}catch(e){}
-if(!["home","plan","practice","sim","essay","cards","stats"].includes(startTab)) startTab="plan";
+if(!["home","plan","practice","sim","essay","cards","stats","words"].includes(startTab)) startTab="plan";
 go(startTab);
+WORDS.badge();
+loadOfficial();
 
 (async()=>{
   if(!window.claude||!window.claude.use) return;
@@ -1150,8 +1635,9 @@ go(startTab);
       }
     }catch(e){DB=null;setSync("Сохраняю в этом браузере");}
   }
+  WORDS.attach(DB,UID,SAMPLE);
   // перерисовать текущую вкладку, если не идёт экзамен (чтобы не сбить ввод)
-  if(!(TAB==="sim"&&X)&&TAB!=="essay") go(TAB);
+  if(!(TAB==="sim"&&X)&&TAB!=="essay"&&TAB!=="words") go(TAB);
   else if(TAB==="essay"){const b=document.querySelector("[data-esgrade]");if(!b&&SAMPLE){E.text=(document.getElementById("es-text")||{}).value||E.text;renderEssay();}}
 })();
 </script>
